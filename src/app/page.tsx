@@ -3,51 +3,27 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 const tools = [
-  {
-    name: "Merge PDF",
-    description: "Combine multiple PDF files into one",
-    icon: "📑",
-    available: true,
-  },
-  {
-    name: "Split PDF",
-    description: "Separate pages from a PDF",
-    icon: "✂️",
-    available: true,
-  },
-  {
-    name: "Compress PDF",
-    description: "Reduce PDF file size",
-    icon: "📦",
-    available: true,
-  },
-  {
-    name: "Increase PDF Size",
-    description: "Increase your PDF file to an exact target size.",
-    icon: "📈",
-    available: true,
-  },
-  {
-    name: "PDF to JPG",
-    description: "Convert PDF pages into images",
-    icon: "🖼️",
-    available: true,
-  },
-  {
-    name: "JPG to PDF",
-    description: "Convert images into PDF files",
-    icon: "📷",
-    available: true,
-  },
-  {
-    name: "Rotate PDF",
-    description: "Rotate PDF pages easily",
-    icon: "🔄",
-    available: true,
-  },
+  { name: "Merge PDF", description: "Combine multiple PDF files into one", icon: "📑", available: true },
+  { name: "Split PDF", description: "Separate pages from a PDF", icon: "✂️", available: true },
+  { name: "Compress PDF", description: "Reduce PDF file size", icon: "📦", available: true },
+  { name: "Increase PDF Size", description: "Increase your PDF file to an exact target size.", icon: "📈", available: true },
+  { name: "PDF to JPG", description: "Convert PDF pages into images", icon: "🖼️", available: true },
+  { name: "JPG to PDF", description: "Convert images into PDF files", icon: "📷", available: true },
+  { name: "Rotate PDF", description: "Rotate PDF pages easily", icon: "🔄", available: true },
 ];
+
+const toolLinks: Record<string, string> = {
+  "Merge PDF": "/merge",
+  "Split PDF": "/split",
+  "Compress PDF": "/compress",
+  "Increase PDF Size": "/increase",
+  "PDF to JPG": "/pdf-to-jpg",
+  "JPG to PDF": "/jpg-to-pdf",
+  "Rotate PDF": "/rotate",
+};
 
 export default function Home() {
   const [search, setSearch] = useState("");
@@ -58,9 +34,16 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-[#090817] text-white">
-      <nav className="flex items-center justify-between border-b border-white/10 px-6 py-5 md:px-12">
-        <Link href="/" className="text-2xl font-bold tracking-tight">
-          PDF<span className="text-violet-400">Lunaro</span>
+      <nav className="flex items-center justify-between border-b border-white/10 px-6 py-4 md:px-12">
+        <Link href="/" className="inline-flex items-center">
+          <Image
+            src="/pdflunaro-logo.svg"
+            alt="PDFLunaro"
+            width={260}
+            height={60}
+            priority
+            className="h-auto w-[190px] md:w-[240px]"
+          />
         </Link>
 
         <span className="text-sm text-gray-400">
@@ -118,38 +101,12 @@ export default function Home() {
                 {tool.description}
               </p>
 
-              {tool.available ? (
-                <Link
-                  href={
-                    tool.name === "Merge PDF"
-                      ? "/merge"
-                      : tool.name === "Split PDF"
-                      ? "/split"
-                      : tool.name === "Compress PDF"
-                      ? "/compress"
-                      : tool.name === "Increase PDF Size"
-                      ? "/increase"
-                      : tool.name === "PDF to JPG"
-                      ? "/pdf-to-jpg"
-                      : tool.name === "JPG to PDF"
-                      ? "/jpg-to-pdf"
-                      : tool.name === "Rotate PDF"
-                      ? "/rotate"
-                      : "#"
-                  }
-                  className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-violet-600 px-4 py-3 font-medium transition hover:bg-violet-500"
-                >
-                  Open tool →
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  disabled
-                  className="mt-5 w-full cursor-not-allowed rounded-xl border border-white/10 px-4 py-3 text-gray-500"
-                >
-                  Coming soon
-                </button>
-              )}
+              <Link
+                href={toolLinks[tool.name] || "#"}
+                className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-violet-600 px-4 py-3 font-medium transition hover:bg-violet-500"
+              >
+                Open tool →
+              </Link>
             </div>
           ))}
         </div>
@@ -172,25 +129,16 @@ export default function Home() {
       </section>
 
       <footer className="border-t border-white/10 px-6 py-7 text-center text-sm text-gray-500">
-        <div className="flex flex-wrap items-center justify-center gap-6 mb-4">
-          <Link
-            href="/privacy"
-            className="transition hover:text-violet-400"
-          >
+        <div className="mb-4 flex flex-wrap items-center justify-center gap-6">
+          <Link href="/privacy" className="transition hover:text-violet-400">
             Privacy Policy
           </Link>
 
-          <Link
-            href="/terms"
-            className="transition hover:text-violet-400"
-          >
+          <Link href="/terms" className="transition hover:text-violet-400">
             Terms & Conditions
           </Link>
 
-          <a
-            href="mailto:pdflunaro@gmail.com"
-            className="transition hover:text-violet-400"
-          >
+          <a href="mailto:pdflunaro@gmail.com" className="transition hover:text-violet-400">
             Contact Us
           </a>
         </div>

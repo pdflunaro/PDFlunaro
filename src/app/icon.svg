@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" rx="22" fill="#172554"/>
+  <path d="M70 0 L100 30 H70 Z" fill="#60a5fa"/>
+  <rect x="12" y="35" width="76" height="34" rx="8" fill="#ffffff"/>
+  <text x="50" y="59"
+        text-anchor="middle"
+        font-family="Arial, sans-serif"
+        font-size="23"
+        font-weight="bold"
+        fill="#172554">PDF</text>
+  <rect x="22" y="77" width="56" height="5" rx="2.5" fill="#a78bfa"/>
+</svg>

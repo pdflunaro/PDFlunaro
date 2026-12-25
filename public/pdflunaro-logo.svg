@@ -1,0 +1,23 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120">
+  <defs>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#c084fc"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="8" y="8" width="88" height="104" rx="17" fill="#172554"/>
+  <path d="M68 8 L96 36 H68 Z" fill="#60a5fa"/>
+  <rect x="20" y="43" width="64" height="29" rx="6" fill="white"/>
+  <text x="52" y="64" text-anchor="middle" font-family="Arial" font-size="19" font-weight="bold" fill="#172554">PDF</text>
+  <rect x="22" y="82" width="43" height="5" rx="2.5" fill="#bfdbfe"/>
+  <rect x="22" y="94" width="27" height="5" rx="2.5" fill="#bfdbfe"/>
+
+  <text x="115" y="76" font-family="Arial" font-size="55" font-weight="800" letter-spacing="-2">
+    <tspan fill="#ffffff">PDF</tspan><tspan fill="url(#purple)">Lunaro</tspan>
+  </text>
+  <text x="118" y="101" font-family="Arial" font-size="13" letter-spacing="1.5" fill="#9ca3af">
+    ALL YOUR PDF NEEDS, IN ONE PLACE
+  </text>
+</svg>
