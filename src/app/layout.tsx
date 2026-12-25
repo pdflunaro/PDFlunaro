@@ -37,6 +37,10 @@ export const metadata: Metadata = {
     "online PDF tools",
   ],
 
+  verification: {
+    google: "oRXVj_QyUkYDcr2hz_Ko_KRbQqpMG9NKA2zp6dVqvTA",
+  },
+
   openGraph: {
     title: "PDFLunaro – Free Online PDF Tools",
     description:
