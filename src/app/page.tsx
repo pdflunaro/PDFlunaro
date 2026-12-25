@@ -15,8 +15,7 @@ const tools = [
     name: "Split PDF",
     description: "Separate pages from a PDF",
     icon: "✂️",
-    available: true
-    ,
+    available: true,
   },
   {
     name: "Compress PDF",
@@ -25,11 +24,11 @@ const tools = [
     available: true,
   },
   {
-  name: "Increase PDF Size",
-  description: "Increase your PDF file to an exact target size.",
-  icon: "📈",
-  available: true,
-},
+    name: "Increase PDF Size",
+    description: "Increase your PDF file to an exact target size.",
+    icon: "📈",
+    available: true,
+  },
   {
     name: "PDF to JPG",
     description: "Convert PDF pages into images",
@@ -122,22 +121,22 @@ export default function Home() {
               {tool.available ? (
                 <Link
                   href={
-  tool.name === "Merge PDF"
-    ? "/merge"
-    : tool.name === "Split PDF"
-    ? "/split"
-    : tool.name === "Compress PDF"
-    ? "/compress"
-    : tool.name === "Increase PDF Size"
-? "/increase"
-: tool.name === "PDF to JPG"
-? "/pdf-to-jpg"
-: tool.name === "JPG to PDF"
-    ? "/jpg-to-pdf"
-    : tool.name === "Rotate PDF"
-    ? "/rotate"
-    : "#"
-}
+                    tool.name === "Merge PDF"
+                      ? "/merge"
+                      : tool.name === "Split PDF"
+                      ? "/split"
+                      : tool.name === "Compress PDF"
+                      ? "/compress"
+                      : tool.name === "Increase PDF Size"
+                      ? "/increase"
+                      : tool.name === "PDF to JPG"
+                      ? "/pdf-to-jpg"
+                      : tool.name === "JPG to PDF"
+                      ? "/jpg-to-pdf"
+                      : tool.name === "Rotate PDF"
+                      ? "/rotate"
+                      : "#"
+                  }
                   className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-violet-600 px-4 py-3 font-medium transition hover:bg-violet-500"
                 >
                   Open tool →
@@ -173,6 +172,29 @@ export default function Home() {
       </section>
 
       <footer className="border-t border-white/10 px-6 py-7 text-center text-sm text-gray-500">
+        <div className="flex flex-wrap items-center justify-center gap-6 mb-4">
+          <Link
+            href="/privacy"
+            className="transition hover:text-violet-400"
+          >
+            Privacy Policy
+          </Link>
+
+          <Link
+            href="/terms"
+            className="transition hover:text-violet-400"
+          >
+            Terms & Conditions
+          </Link>
+
+          <a
+            href="mailto:pdflunaro@gmail.com"
+            className="transition hover:text-violet-400"
+          >
+            Contact Us
+          </a>
+        </div>
+
         © 2026 PDFLunaro. All rights reserved.
       </footer>
     </main>
