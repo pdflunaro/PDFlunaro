@@ -130,6 +130,9 @@ export default function Home() {
 
       <footer className="border-t border-white/10 px-6 py-7 text-center text-sm text-gray-500">
         <div className="mb-4 flex flex-wrap items-center justify-center gap-6">
+          <Link href="/about" className="transition hover:text-violet-400">
+  About Us
+</Link>
           <Link href="/privacy" className="transition hover:text-violet-400">
             Privacy Policy
           </Link>
