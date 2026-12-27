@@ -1,9 +1,17 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+
+type BeforeInstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{
+    outcome: "accepted" | "dismissed";
+    platform: string;
+  }>;
+};
 
 const tools = [
   { name: "Merge PDF", description: "Combine multiple PDF files into one", icon: "📑", available: true },
@@ -31,6 +39,80 @@ const toolLinks: Record<string, string> = {
 
 export default function Home() {
   const [search, setSearch] = useState("");
+  const [installPrompt, setInstallPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+  const [installMessage, setInstallMessage] = useState("");
+  const [isInstalled, setIsInstalled] = useState(false);
+
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (event: Event) => {
+      const installEvent = event as BeforeInstallPromptEvent;
+
+      installEvent.preventDefault();
+      setInstallPrompt(installEvent);
+    };
+
+    const handleAppInstalled = () => {
+      setIsInstalled(true);
+      setInstallPrompt(null);
+      setInstallMessage("PDFLunaro has been installed successfully!");
+    };
+
+    if (window.matchMedia("(display-mode: standalone)").matches) {
+      setIsInstalled(true);
+    }
+
+    window.addEventListener(
+      "beforeinstallprompt",
+      handleBeforeInstallPrompt
+    );
+
+    window.addEventListener("appinstalled", handleAppInstalled);
+
+    return () => {
+      window.removeEventListener(
+        "beforeinstallprompt",
+        handleBeforeInstallPrompt
+      );
+      window.removeEventListener("appinstalled", handleAppInstalled);
+    };
+  }, []);
+
+  const handleInstall = async () => {
+    setInstallMessage("");
+
+    if (isInstalled) {
+      setInstallMessage("PDFLunaro is already installed!");
+      return;
+    }
+
+    if (installPrompt) {
+      await installPrompt.prompt();
+
+      const choice = await installPrompt.userChoice;
+
+      if (choice.outcome === "accepted") {
+        setInstallMessage("Installation started!");
+      } else {
+        setInstallMessage("Installation was cancelled.");
+      }
+
+      setInstallPrompt(null);
+      return;
+    }
+
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    if (isIOS) {
+      setInstallMessage(
+        'To install PDFLunaro, tap the Share button in Safari, then choose "Add to Home Screen".'
+      );
+    } else {
+      setInstallMessage(
+        'To install PDFLunaro, open your browser menu and select "Install app" or "Add to Home screen". If unavailable, try again after the website finishes loading.'
+      );
+    }
+  };
 
   const filteredTools = tools.filter((tool) =>
     tool.name.toLowerCase().includes(search.toLowerCase())
@@ -38,7 +120,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-[#090817] text-white">
-      <nav className="flex items-center justify-between border-b border-white/10 px-6 py-4 md:px-12">
+      <nav className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-6 py-4 md:px-12">
         <Link href="/" className="inline-flex items-center">
           <Image
             src="/pdflunaro-logo.svg"
@@ -50,10 +132,29 @@ export default function Home() {
           />
         </Link>
 
-        <span className="text-sm text-gray-400">
-          Your all-in-one PDF workspace
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="hidden text-sm text-gray-400 lg:inline">
+            Your all-in-one PDF workspace
+          </span>
+
+          <button
+            onClick={handleInstall}
+            className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-900/20 transition hover:bg-violet-500"
+          >
+            <span>⬇</span>
+            {isInstalled ? "Installed" : "Install App"}
+          </button>
+        </div>
       </nav>
+
+      {installMessage && (
+        <div
+          role="status"
+          className="mx-auto mt-4 max-w-3xl rounded-xl border border-violet-400/30 bg-violet-500/10 px-5 py-3 text-center text-sm text-violet-200"
+        >
+          {installMessage}
+        </div>
+      )}
 
       <section className="px-6 pb-16 pt-20 text-center md:pt-28">
         <div className="mb-5 inline-block rounded-full border border-violet-400/30 bg-violet-500/10 px-4 py-2 text-sm text-violet-300">
@@ -146,7 +247,10 @@ export default function Home() {
             Terms & Conditions
           </Link>
 
-          <a href="mailto:pdflunaro@gmail.com" className="transition hover:text-violet-400">
+          <a
+            href="mailto:pdflunaro@gmail.com"
+            className="transition hover:text-violet-400"
+          >
             Contact Us
           </a>
         </div>
