@@ -15,14 +15,14 @@ type BeforeInstallPromptEvent = Event & {
 
 const tools = [
   { name: "Merge PDF", description: "Combine multiple PDF files", icon: "📑", path: "/merge" },
-  { name: "Split PDF", description: "Separate PDF pages", icon: "✂️", path: "/split" },
+  { name: "Split PDF", description: "Separate pages from a PDF", icon: "✂️", path: "/split" },
   { name: "Compress PDF", description: "Reduce PDF file size", icon: "📦", path: "/compress" },
   { name: "Increase PDF Size", description: "Increase PDF file size", icon: "📈", path: "/increase" },
   { name: "PDF to JPG", description: "Convert PDF pages into images", icon: "🖼️", path: "/pdf-to-jpg" },
   { name: "JPG to PDF", description: "Convert images into PDF", icon: "📷", path: "/jpg-to-pdf" },
   { name: "Rotate PDF", description: "Rotate PDF pages", icon: "🔄", path: "/rotate" },
   { name: "Word to PDF", description: "Convert Word documents", icon: "📄", path: "/word-to-pdf" },
-  { name: "PDF to Word", description: "Convert PDF into Word", icon: "📝", path: "/pdf-to-word" },
+  { name: "PDF to Word", description: "Convert PDF into editable Word documents", icon: "📝", path: "/pdf-to-word" },
 ];
 
 export default function Home() {
@@ -31,7 +31,6 @@ export default function Home() {
     useState<BeforeInstallPromptEvent | null>(null);
   const [installMessage, setInstallMessage] = useState("");
   const [isStandalone, setIsStandalone] = useState(false);
-  const [activeTab, setActiveTab] = useState("Home");
 
   useEffect(() => {
     const standalone =
@@ -83,19 +82,12 @@ export default function Home() {
     tool.name.toLowerCase().includes(search.toLowerCase())
   );
 
-  const showPlaceholder = (tab: string) => {
-    setActiveTab(tab);
-    if (tab !== "Home") {
-      alert(`${tab} feature is coming soon!`);
-      setActiveTab("Home");
-    }
-  };
-
   return (
     <main className="min-h-screen bg-[#090817] text-white">
 
-      {/* MOBILE APP HEADER */}
-      <div className="md:hidden">
+      {/* MOBILE APP DASHBOARD */}
+      <div className="md:hidden min-h-screen pb-28">
+
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#090817]/95 px-5 py-4 backdrop-blur-xl">
           <Link href="/" className="flex items-center">
             <Image
@@ -125,11 +117,14 @@ export default function Home() {
         )}
 
         <section className="px-5 pb-5 pt-7">
-          <p className="text-sm text-violet-300">YOUR PDF WORKSPACE</p>
+          <p className="text-sm font-medium tracking-wider text-violet-300">
+            YOUR PDF WORKSPACE
+          </p>
+
           <h1 className="mt-2 text-3xl font-bold leading-tight">
-            What would you like
+            Everything you need,
             <br />
-            <span className="text-violet-400">to do today?</span>
+            <span className="text-violet-400">in one place.</span>
           </h1>
 
           <div className="mt-6">
@@ -142,8 +137,44 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="px-5 pb-28">
-          <div className="mb-5 flex items-center justify-between">
+        {/* QUICK ACTIONS */}
+        <section className="px-5 pb-7">
+          <h2 className="mb-4 text-lg font-semibold">Quick actions</h2>
+
+          <div className="grid grid-cols-2 gap-3">
+
+            <button
+              onClick={() => alert("PDF Scanner is coming soon!")}
+              className="rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-600/25 to-purple-900/20 p-5 text-left transition active:scale-95"
+            >
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-violet-500/20 text-3xl">
+                📸
+              </div>
+              <h3 className="font-semibold">Scan PDF</h3>
+              <p className="mt-1 text-xs text-gray-400">
+                Scan documents
+              </p>
+            </button>
+
+            <button
+              onClick={() => alert("Create PDF is coming soon!")}
+              className="rounded-2xl border border-blue-400/20 bg-gradient-to-br from-blue-600/20 to-indigo-900/20 p-5 text-left transition active:scale-95"
+            >
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/20 text-3xl">
+                📄
+              </div>
+              <h3 className="font-semibold">Create PDF</h3>
+              <p className="mt-1 text-xs text-gray-400">
+                Make a new PDF
+              </p>
+            </button>
+
+          </div>
+        </section>
+
+        {/* ALL PDF TOOLS */}
+        <section className="px-5 pb-8">
+          <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold">All PDF tools</h2>
             <span className="text-xs text-gray-500">
               {filteredTools.length} tools
@@ -155,7 +186,7 @@ export default function Home() {
               <Link
                 key={tool.name}
                 href={tool.path}
-                className="rounded-2xl border border-white/10 bg-white/[0.045] p-4 transition active:scale-[0.97] hover:border-violet-400/50 hover:bg-violet-500/[0.08]"
+                className="rounded-2xl border border-white/10 bg-white/[0.045] p-4 transition active:scale-[0.97] hover:border-violet-400/50"
               >
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-violet-500/15 text-2xl">
                   {tool.icon}
@@ -181,51 +212,55 @@ export default function Home() {
               No tools found. Try another search.
             </p>
           )}
+        </section>
 
-          <div className="mt-7 rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-600/20 to-indigo-600/10 p-5">
-            <div className="text-2xl">✨</div>
-            <h2 className="mt-3 text-lg font-semibold">
-              More features coming soon
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-gray-400">
-              PDFLunaro is growing. Document scanning and file saving are
-              planned for future updates.
-            </p>
-          </div>
-
-          <p className="mt-8 text-center text-xs text-gray-600">
-            © 2026 PDFLunaro
+        {/* COMING SOON */}
+        <section className="mx-5 mb-8 rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-600/20 to-indigo-600/10 p-5">
+          <div className="text-2xl">✨</div>
+          <h2 className="mt-3 text-lg font-semibold">
+            Your documents, all in one place
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-gray-400">
+            Save your scanned and created PDFs directly inside PDFLunaro.
+            Document storage is coming soon.
           </p>
         </section>
 
-        {/* MOBILE BOTTOM NAVIGATION */}
+        {/* BOTTOM NAVIGATION */}
         <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-[#100e20]/95 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl">
-          <div className="mx-auto grid max-w-lg grid-cols-4">
-            {[
-              { name: "Home", icon: "⌂" },
-              { name: "My PDFs", icon: "▤" },
-              { name: "Scan", icon: "▣" },
-              { name: "Settings", icon: "⚙" },
-            ].map((tab) => (
-              <button
-                key={tab.name}
-                onClick={() => showPlaceholder(tab.name)}
-                className={`flex flex-col items-center gap-1 py-1 text-xs ${
-                  activeTab === tab.name
-                    ? "text-violet-400"
-                    : "text-gray-500"
-                }`}
-              >
-                <span className="text-xl">{tab.icon}</span>
-                <span>{tab.name}</span>
-              </button>
-            ))}
+          <div className="mx-auto grid max-w-lg grid-cols-3">
+
+            <Link
+              href="/"
+              className="flex flex-col items-center gap-1 py-1 text-violet-400"
+            >
+              <span className="text-xl">⌂</span>
+              <span className="text-xs">Home</span>
+            </Link>
+
+            <button
+              onClick={() => alert("My PDFs library is coming soon!")}
+              className="flex flex-col items-center gap-1 py-1 text-gray-500"
+            >
+              <span className="text-xl">▤</span>
+              <span className="text-xs">My PDFs</span>
+            </button>
+
+            <button
+              onClick={() => alert("Settings are coming soon!")}
+              className="flex flex-col items-center gap-1 py-1 text-gray-500"
+            >
+              <span className="text-xl">⚙</span>
+              <span className="text-xs">Settings</span>
+            </button>
+
           </div>
         </nav>
       </div>
 
-      {/* DESKTOP WEBSITE - ORIGINAL LAYOUT */}
+      {/* DESKTOP WEBSITE - ORIGINAL DESIGN */}
       <div className="hidden md:block">
+
         <nav className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-6 py-4 md:px-12">
           <Link href="/" className="inline-flex items-center">
             <Image
@@ -323,7 +358,9 @@ export default function Home() {
         </section>
 
         <section className="border-t border-white/10 px-6 py-16 text-center">
-          <h2 className="text-3xl font-bold">Meet your document assistant</h2>
+          <h2 className="text-3xl font-bold">
+            Meet your document assistant
+          </h2>
           <p className="mx-auto mt-4 max-w-xl text-gray-400">
             AI-powered document assistance is part of the PDFLunaro vision.
             More features are coming soon.
@@ -335,12 +372,15 @@ export default function Home() {
             <Link href="/about" className="transition hover:text-violet-400">
               About Us
             </Link>
+
             <Link href="/privacy" className="transition hover:text-violet-400">
               Privacy Policy
             </Link>
+
             <Link href="/terms" className="transition hover:text-violet-400">
               Terms & Conditions
             </Link>
+
             <a
               href="mailto:pdflunaro@gmail.com"
               className="transition hover:text-violet-400"
@@ -348,6 +388,7 @@ export default function Home() {
               Contact Us
             </a>
           </div>
+
           © 2026 PDFLunaro. All rights reserved.
         </footer>
       </div>
