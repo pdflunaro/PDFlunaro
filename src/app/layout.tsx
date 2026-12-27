@@ -1,13 +1,15 @@
-import type { Metadata } from "next";
+
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import ServiceWorkerRegistration from "./components/ServiceWorkerRegistration";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
+const geistMono = Geist({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
@@ -24,6 +26,14 @@ export const metadata: Metadata = {
     "Merge, split, compress, rotate and convert PDF files online with PDFLunaro. Simple, fast and free PDF tools.",
 
   applicationName: "PDFLunaro",
+
+  manifest: "/manifest.webmanifest",
+
+  appleWebApp: {
+    capable: true,
+    title: "PDFLunaro",
+    statusBarStyle: "black-translucent",
+  },
 
   keywords: [
     "free PDF tools",
@@ -55,6 +65,12 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#090817",
+};
+
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -63,7 +79,11 @@ const websiteSchema = {
   url: "https://pdflunaro.pages.dev/",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html
       lang="en"
@@ -84,6 +104,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           src="https://static.cloudflareinsights.com/beacon.min.js"
           data-cf-beacon='{"token": "2a2f478122ea472283cf0fb98d25e834"}'
         />
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );
