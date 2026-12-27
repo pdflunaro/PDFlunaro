@@ -13,6 +13,7 @@ const tools = [
   { name: "PDF to JPG", description: "Convert PDF pages into images", icon: "🖼️", available: true },
   { name: "JPG to PDF", description: "Convert images into PDF files", icon: "📷", available: true },
   { name: "Rotate PDF", description: "Rotate PDF pages easily", icon: "🔄", available: true },
+  { name: "Word to PDF", description: "Convert Word documents into PDF files", icon: "📄", available: true },
 ];
 
 const toolLinks: Record<string, string> = {
@@ -23,6 +24,7 @@ const toolLinks: Record<string, string> = {
   "PDF to JPG": "/pdf-to-jpg",
   "JPG to PDF": "/jpg-to-pdf",
   "Rotate PDF": "/rotate",
+  "Word to PDF": "/word-to-pdf",
 };
 
 export default function Home() {
@@ -131,8 +133,9 @@ export default function Home() {
       <footer className="border-t border-white/10 px-6 py-7 text-center text-sm text-gray-500">
         <div className="mb-4 flex flex-wrap items-center justify-center gap-6">
           <Link href="/about" className="transition hover:text-violet-400">
-  About Us
-</Link>
+            About Us
+          </Link>
+
           <Link href="/privacy" className="transition hover:text-violet-400">
             Privacy Policy
           </Link>
