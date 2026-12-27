@@ -14,6 +14,7 @@ const tools = [
   { name: "JPG to PDF", description: "Convert images into PDF files", icon: "📷", available: true },
   { name: "Rotate PDF", description: "Rotate PDF pages easily", icon: "🔄", available: true },
   { name: "Word to PDF", description: "Convert Word documents into PDF files", icon: "📄", available: true },
+  { name: "PDF to Word", description: "Convert PDF files into editable Word documents", icon: "📝", available: true },
 ];
 
 const toolLinks: Record<string, string> = {
@@ -25,6 +26,7 @@ const toolLinks: Record<string, string> = {
   "JPG to PDF": "/jpg-to-pdf",
   "Rotate PDF": "/rotate",
   "Word to PDF": "/word-to-pdf",
+  "PDF to Word": "/pdf-to-word",
 };
 
 export default function Home() {
