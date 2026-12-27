@@ -42,49 +42,36 @@ export default function Home() {
   const [installPrompt, setInstallPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [installMessage, setInstallMessage] = useState("");
-  const [isInstalled, setIsInstalled] = useState(false);
+  const [isStandalone, setIsStandalone] = useState(false);
 
   useEffect(() => {
+    const standalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+    setIsStandalone(standalone);
+
     const handleBeforeInstallPrompt = (event: Event) => {
       const installEvent = event as BeforeInstallPromptEvent;
-
       installEvent.preventDefault();
       setInstallPrompt(installEvent);
     };
-
-    const handleAppInstalled = () => {
-      setIsInstalled(true);
-      setInstallPrompt(null);
-      setInstallMessage("PDFLunaro has been installed successfully!");
-    };
-
-    if (window.matchMedia("(display-mode: standalone)").matches) {
-      setIsInstalled(true);
-    }
 
     window.addEventListener(
       "beforeinstallprompt",
       handleBeforeInstallPrompt
     );
 
-    window.addEventListener("appinstalled", handleAppInstalled);
-
     return () => {
       window.removeEventListener(
         "beforeinstallprompt",
         handleBeforeInstallPrompt
       );
-      window.removeEventListener("appinstalled", handleAppInstalled);
     };
   }, []);
 
   const handleInstall = async () => {
     setInstallMessage("");
-
-    if (isInstalled) {
-      setInstallMessage("PDFLunaro is already installed!");
-      return;
-    }
 
     if (installPrompt) {
       await installPrompt.prompt();
@@ -109,7 +96,7 @@ export default function Home() {
       );
     } else {
       setInstallMessage(
-        'To install PDFLunaro, open your browser menu and select "Install app" or "Add to Home screen". If unavailable, try again after the website finishes loading.'
+        'To install PDFLunaro, open your browser menu and select "Install app" or "Add to Home screen".'
       );
     }
   };
@@ -137,17 +124,19 @@ export default function Home() {
             Your all-in-one PDF workspace
           </span>
 
-          <button
-            onClick={handleInstall}
-            className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-900/20 transition hover:bg-violet-500"
-          >
-            <span>⬇</span>
-            {isInstalled ? "Installed" : "Install App"}
-          </button>
+          {!isStandalone && (
+            <button
+              onClick={handleInstall}
+              className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-900/20 transition hover:bg-violet-500"
+            >
+              <span>⬇</span>
+              Install App
+            </button>
+          )}
         </div>
       </nav>
 
-      {installMessage && (
+      {!isStandalone && installMessage && (
         <div
           role="status"
           className="mx-auto mt-4 max-w-3xl rounded-xl border border-violet-400/30 bg-violet-500/10 px-5 py-3 text-center text-sm text-violet-200"
