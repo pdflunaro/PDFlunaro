@@ -144,7 +144,7 @@ export default function Home() {
           <div className="grid grid-cols-2 gap-3">
 
             <button
-              onClick={() => alert("PDF Scanner is coming soon!")}
+              onClick={() => window.location.href = "/scan"}
               className="rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-600/25 to-purple-900/20 p-5 text-left transition active:scale-95"
             >
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-violet-500/20 text-3xl">
@@ -157,7 +157,7 @@ export default function Home() {
             </button>
 
             <button
-              onClick={() => alert("Create PDF is coming soon!")}
+              onClick={() => (window.location.href = "/create")}
               className="rounded-2xl border border-blue-400/20 bg-gradient-to-br from-blue-600/20 to-indigo-900/20 p-5 text-left transition active:scale-95"
             >
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/20 text-3xl">
