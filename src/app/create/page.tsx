@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { savePDF } from "@/lib/pdf-library";
 
 type PDFPage =
   | {
@@ -23,6 +24,7 @@ export default function CreatePDF() {
   const [textInput, setTextInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+
   const uploadRef = useRef<HTMLInputElement>(null);
   const previewUrls = useRef(new Set<string>());
 
@@ -211,26 +213,36 @@ export default function CreatePDF() {
       }
 
       const pdfBytes = await pdf.save();
+
       const blob = new Blob([pdfBytes as BlobPart], {
         type: "application/pdf",
       });
 
+      const fileName = "PDFLunaro-Created-Document.pdf";
+
+      // Automatically save the PDF to My PDFs
+      await savePDF(blob, fileName);
+
+      // Download the PDF
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
 
       link.href = url;
-      link.download = "PDFLunaro-Created-Document.pdf";
+      link.download = fileName;
+
       document.body.appendChild(link);
       link.click();
       link.remove();
 
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-      setMessage("Your PDF has been created successfully!");
+      setMessage(
+        "PDF created, downloaded and saved to My PDFs!"
+      );
     } catch (error) {
       console.error(error);
       setMessage(
-        "Unable to create PDF. Please check your images and try again."
+        "Unable to create or save PDF. Please try again."
       );
     } finally {
       setLoading(false);
@@ -377,7 +389,9 @@ export default function CreatePDF() {
           disabled={pages.length === 0 || loading}
           className="mt-8 w-full rounded-xl bg-violet-600 px-5 py-4 font-semibold transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {loading ? "Creating PDF..." : "↓ Create & Download PDF"}
+          {loading
+            ? "Creating and Saving PDF..."
+            : "↓ Create & Download PDF"}
         </button>
 
         {message && (

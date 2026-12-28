@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { PDFDocument } from "pdf-lib";
+import { savePDF } from "@/lib/pdf-library";
 
 type ScanPage = {
   id: string;
@@ -15,6 +16,7 @@ export default function ScanPDF() {
   const [pages, setPages] = useState<ScanPage[]>([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+
   const cameraRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
 
@@ -93,23 +95,34 @@ export default function ScanPDF() {
       }
 
       const pdfBytes = await pdf.save();
+
       const blob = new Blob([pdfBytes as BlobPart], {
         type: "application/pdf",
       });
 
+      const fileName = "PDFLunaro-Scanned-Document.pdf";
+
+      // Automatically save to My PDFs
+      await savePDF(blob, fileName);
+
+      // Download the PDF
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
 
       link.href = url;
-      link.download = "PDFLunaro-Scanned-Document.pdf";
+      link.download = fileName;
       link.click();
 
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-      setMessage("Your PDF has been created successfully!");
+      setMessage(
+        "PDF created, downloaded and saved to My PDFs!"
+      );
     } catch (error) {
       console.error(error);
-      setMessage("Unable to create PDF. Please try JPG or PNG images.");
+      setMessage(
+        "Unable to create or save PDF. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -117,9 +130,7 @@ export default function ScanPDF() {
 
   return (
     <main className="min-h-screen bg-[#090817] px-4 py-6 text-white sm:px-6">
-
       <div className="mx-auto max-w-2xl">
-
         <Link
           href="/"
           className="text-sm text-violet-400 hover:text-violet-300"
@@ -141,9 +152,7 @@ export default function ScanPDF() {
         </div>
 
         {/* CAMERA AND UPLOAD */}
-
         <div className="mt-8 grid grid-cols-2 gap-3">
-
           <button
             onClick={() => cameraRef.current?.click()}
             className="rounded-2xl border border-violet-400/30 bg-violet-600/20 p-5 text-left transition hover:bg-violet-600/30 active:scale-95"
@@ -165,7 +174,6 @@ export default function ScanPDF() {
               Select JPG or PNG
             </p>
           </button>
-
         </div>
 
         <input
@@ -193,9 +201,7 @@ export default function ScanPDF() {
         />
 
         {/* PAGE PREVIEW */}
-
         <section className="mt-9">
-
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold">
               Scanned Pages
@@ -220,7 +226,6 @@ export default function ScanPDF() {
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-
               {pages.map((page, index) => (
                 <div
                   key={page.id}
@@ -246,20 +251,19 @@ export default function ScanPDF() {
                   </div>
                 </div>
               ))}
-
             </div>
           )}
-
         </section>
 
         {/* CREATE PDF */}
-
         <button
           onClick={createPDF}
           disabled={pages.length === 0 || loading}
           className="mt-8 w-full rounded-xl bg-violet-600 px-5 py-4 font-semibold transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {loading ? "Creating PDF..." : "↓ Create & Download PDF"}
+          {loading
+            ? "Creating and Saving PDF..."
+            : "↓ Create & Download PDF"}
         </button>
 
         {message && (
@@ -272,7 +276,6 @@ export default function ScanPDF() {
           Your selected images are processed in your browser.
           They are not uploaded to a PDFLunaro server.
         </p>
-
       </div>
     </main>
   );
