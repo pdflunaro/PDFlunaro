@@ -172,7 +172,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ALL PDF TOOLS */}
+        {/* ALL PDF TOOLS - COMPACT LIST */}
         <section className="px-5 pb-8">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold">All PDF tools</h2>
@@ -181,28 +181,24 @@ export default function Home() {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-2">
             {filteredTools.map((tool) => (
               <Link
                 key={tool.name}
                 href={tool.path}
-                className="rounded-2xl border border-white/10 bg-white/[0.045] p-4 transition active:scale-[0.97] hover:border-violet-400/50"
+                className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.045] px-3 py-3 transition active:scale-[0.98] hover:border-violet-400/50 hover:bg-violet-500/[0.08]"
               >
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-violet-500/15 text-2xl">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-xl">
                   {tool.icon}
                 </div>
 
-                <h3 className="text-sm font-semibold leading-5">
+                <span className="flex-1 text-sm font-semibold">
                   {tool.name}
-                </h3>
+                </span>
 
-                <p className="mt-2 min-h-9 text-xs leading-5 text-gray-400">
-                  {tool.description}
-                </p>
-
-                <div className="mt-3 text-xs font-semibold text-violet-400">
-                  Open tool →
-                </div>
+                <span className="text-lg text-violet-400">
+                  ›
+                </span>
               </Link>
             ))}
           </div>
