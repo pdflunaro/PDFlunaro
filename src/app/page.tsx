@@ -14,15 +14,72 @@ type BeforeInstallPromptEvent = Event & {
 };
 
 const tools = [
-  { name: "Merge PDF", description: "Combine multiple PDF files", icon: "📑", path: "/merge" },
-  { name: "Split PDF", description: "Separate pages from a PDF", icon: "✂️", path: "/split" },
-  { name: "Compress PDF", description: "Reduce PDF file size", icon: "📦", path: "/compress" },
-  { name: "Increase PDF Size", description: "Increase PDF file size", icon: "📈", path: "/increase" },
-  { name: "PDF to JPG", description: "Convert PDF pages into images", icon: "🖼️", path: "/pdf-to-jpg" },
-  { name: "JPG to PDF", description: "Convert images into PDF", icon: "📷", path: "/jpg-to-pdf" },
-  { name: "Rotate PDF", description: "Rotate PDF pages", icon: "🔄", path: "/rotate" },
-  { name: "Word to PDF", description: "Convert Word documents", icon: "📄", path: "/word-to-pdf" },
-  { name: "PDF to Word", description: "Convert PDF into editable Word documents", icon: "📝", path: "/pdf-to-word" },
+  {
+    name: "Merge PDF",
+    description: "Combine multiple PDF files",
+    icon: "📑",
+    path: "/merge",
+  },
+  {
+    name: "Split PDF",
+    description: "Separate pages from a PDF",
+    icon: "✂️",
+    path: "/split",
+  },
+  {
+    name: "Compress PDF",
+    description: "Reduce PDF file size",
+    icon: "📦",
+    path: "/compress",
+  },
+  {
+    name: "Increase PDF Size",
+    description: "Increase PDF file size",
+    icon: "📈",
+    path: "/increase",
+  },
+  {
+    name: "PDF to JPG",
+    description: "Convert PDF pages into images",
+    icon: "🖼️",
+    path: "/pdf-to-jpg",
+  },
+  {
+    name: "JPG to PDF",
+    description: "Convert images into PDF",
+    icon: "📷",
+    path: "/jpg-to-pdf",
+  },
+  {
+    name: "Rotate PDF",
+    description: "Rotate PDF pages",
+    icon: "🔄",
+    path: "/rotate",
+  },
+  {
+    name: "Word to PDF",
+    description: "Convert Word documents",
+    icon: "📄",
+    path: "/word-to-pdf",
+  },
+  {
+    name: "PDF to Word",
+    description: "Convert PDF into editable Word documents",
+    icon: "📝",
+    path: "/pdf-to-word",
+  },
+  {
+    name: "PDF Reader",
+    description: "Open, read and search PDF documents",
+    icon: "📖",
+    path: "/pdf-reader",
+  },
+  {
+    name: "Word Reader",
+    description: "Open and read Word documents",
+    icon: "📃",
+    path: "/word-reader",
+  },
 ];
 
 export default function Home() {
@@ -35,7 +92,9 @@ export default function Home() {
   useEffect(() => {
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
-      (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+      (window.navigator as Navigator & {
+        standalone?: boolean;
+      }).standalone === true;
 
     setIsStandalone(standalone);
 
@@ -45,10 +104,16 @@ export default function Home() {
       setInstallPrompt(installEvent);
     };
 
-    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    window.addEventListener(
+      "beforeinstallprompt",
+      handleBeforeInstallPrompt
+    );
 
     return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+      window.removeEventListener(
+        "beforeinstallprompt",
+        handleBeforeInstallPrompt
+      );
     };
   }, []);
 
@@ -79,15 +144,18 @@ export default function Home() {
   };
 
   const filteredTools = tools.filter((tool) =>
-    tool.name.toLowerCase().includes(search.toLowerCase())
+    `${tool.name} ${tool.description}`
+      .toLowerCase()
+      .includes(search.toLowerCase())
   );
 
   return (
     <main className="min-h-screen bg-[#090817] text-white">
 
       {/* MOBILE APP DASHBOARD */}
-      <div className="md:hidden min-h-screen pb-28">
+      <div className="min-h-screen pb-28 md:hidden">
 
+        {/* HEADER */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#090817]/95 px-5 py-4 backdrop-blur-xl">
           <Link href="/" className="flex items-center">
             <Image
@@ -116,6 +184,7 @@ export default function Home() {
           </div>
         )}
 
+        {/* HERO */}
         <section className="px-5 pb-5 pt-7">
           <p className="text-sm font-medium tracking-wider text-violet-300">
             YOUR PDF WORKSPACE
@@ -139,43 +208,53 @@ export default function Home() {
 
         {/* QUICK ACTIONS */}
         <section className="px-5 pb-7">
-          <h2 className="mb-4 text-lg font-semibold">Quick actions</h2>
+          <h2 className="mb-4 text-lg font-semibold">
+            Quick actions
+          </h2>
 
           <div className="grid grid-cols-2 gap-3">
 
-            <button
-              onClick={() => window.location.href = "/scan"}
+            <Link
+              href="/scan"
               className="rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-600/25 to-purple-900/20 p-5 text-left transition active:scale-95"
             >
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-violet-500/20 text-3xl">
                 📸
               </div>
+
               <h3 className="font-semibold">Scan PDF</h3>
+
               <p className="mt-1 text-xs text-gray-400">
                 Scan documents
               </p>
-            </button>
+            </Link>
 
-            <button
-              onClick={() => (window.location.href = "/create")}
+            <Link
+              href="/create"
               className="rounded-2xl border border-blue-400/20 bg-gradient-to-br from-blue-600/20 to-indigo-900/20 p-5 text-left transition active:scale-95"
             >
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/20 text-3xl">
                 📄
               </div>
+
               <h3 className="font-semibold">Create PDF</h3>
+
               <p className="mt-1 text-xs text-gray-400">
                 Make a new PDF
               </p>
-            </button>
+            </Link>
 
           </div>
         </section>
 
-        {/* ALL PDF TOOLS - COMPACT LIST */}
+        {/* ALL PDF TOOLS */}
         <section className="px-5 pb-8">
+
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">All PDF tools</h2>
+            <h2 className="text-lg font-semibold">
+              All Tools
+            </h2>
+
             <span className="text-xs text-gray-500">
               {filteredTools.length} tools
             </span>
@@ -208,14 +287,17 @@ export default function Home() {
               No tools found. Try another search.
             </p>
           )}
+
         </section>
 
-        {/* COMING SOON */}
+        {/* DOCUMENT STORAGE */}
         <section className="mx-5 mb-8 rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-600/20 to-indigo-600/10 p-5">
           <div className="text-2xl">✨</div>
+
           <h2 className="mt-3 text-lg font-semibold">
             Your documents, all in one place
           </h2>
+
           <p className="mt-2 text-sm leading-6 text-gray-400">
             Save your scanned and created PDFs directly inside PDFLunaro.
             Document storage is coming soon.
@@ -252,12 +334,15 @@ export default function Home() {
 
           </div>
         </nav>
+
       </div>
 
-      {/* DESKTOP WEBSITE - ORIGINAL DESIGN */}
+      {/* DESKTOP WEBSITE */}
       <div className="hidden md:block">
 
+        {/* DESKTOP HEADER */}
         <nav className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-6 py-4 md:px-12">
+
           <Link href="/" className="inline-flex items-center">
             <Image
               src="/pdflunaro-logo.svg"
@@ -270,6 +355,7 @@ export default function Home() {
           </Link>
 
           <div className="flex items-center gap-3">
+
             <span className="hidden text-sm text-gray-400 lg:inline">
               Your all-in-one PDF workspace
             </span>
@@ -283,6 +369,7 @@ export default function Home() {
                 Install App
               </button>
             )}
+
           </div>
         </nav>
 
@@ -292,7 +379,9 @@ export default function Home() {
           </div>
         )}
 
+        {/* DESKTOP HERO */}
         <section className="px-6 pb-16 pt-20 text-center md:pt-28">
+
           <div className="mb-5 inline-block rounded-full border border-violet-400/30 bg-violet-500/10 px-4 py-2 text-sm text-violet-300">
             ✨ Simple. Smart. Powerful.
           </div>
@@ -300,7 +389,9 @@ export default function Home() {
           <h1 className="mx-auto max-w-4xl text-4xl font-bold leading-tight md:text-6xl">
             Everything PDF.
             <br />
-            <span className="text-violet-400">Made effortless.</span>
+            <span className="text-violet-400">
+              Made effortless.
+            </span>
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-gray-400 md:text-lg">
@@ -316,17 +407,24 @@ export default function Home() {
               className="w-full rounded-xl border border-white/10 bg-white/5 px-5 py-4 text-white outline-none transition placeholder:text-gray-500 focus:border-violet-400"
             />
           </div>
+
         </section>
 
+        {/* DESKTOP TOOLS */}
         <section className="mx-auto max-w-6xl px-6 pb-24">
+
           <div className="mb-8 flex items-center justify-between">
-            <h2 className="text-2xl font-semibold">Explore PDF tools</h2>
+            <h2 className="text-2xl font-semibold">
+              Explore PDF tools
+            </h2>
+
             <span className="text-sm text-gray-500">
               {filteredTools.length} tools
             </span>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
             {filteredTools.map((tool) => (
               <div
                 key={tool.name}
@@ -336,7 +434,9 @@ export default function Home() {
                   {tool.icon}
                 </div>
 
-                <h3 className="text-xl font-semibold">{tool.name}</h3>
+                <h3 className="text-xl font-semibold">
+                  {tool.name}
+                </h3>
 
                 <p className="mt-2 min-h-12 text-sm leading-6 text-gray-400">
                   {tool.description}
@@ -348,32 +448,51 @@ export default function Home() {
                 >
                   Open tool →
                 </Link>
+
               </div>
             ))}
+
           </div>
+
         </section>
 
+        {/* DOCUMENT ASSISTANT */}
         <section className="border-t border-white/10 px-6 py-16 text-center">
+
           <h2 className="text-3xl font-bold">
             Meet your document assistant
           </h2>
+
           <p className="mx-auto mt-4 max-w-xl text-gray-400">
             AI-powered document assistance is part of the PDFLunaro vision.
             More features are coming soon.
           </p>
+
         </section>
 
+        {/* FOOTER */}
         <footer className="border-t border-white/10 px-6 py-7 text-center text-sm text-gray-500">
+
           <div className="mb-4 flex flex-wrap items-center justify-center gap-6">
-            <Link href="/about" className="transition hover:text-violet-400">
+
+            <Link
+              href="/about"
+              className="transition hover:text-violet-400"
+            >
               About Us
             </Link>
 
-            <Link href="/privacy" className="transition hover:text-violet-400">
+            <Link
+              href="/privacy"
+              className="transition hover:text-violet-400"
+            >
               Privacy Policy
             </Link>
 
-            <Link href="/terms" className="transition hover:text-violet-400">
+            <Link
+              href="/terms"
+              className="transition hover:text-violet-400"
+            >
               Terms & Conditions
             </Link>
 
@@ -383,11 +502,15 @@ export default function Home() {
             >
               Contact Us
             </a>
+
           </div>
 
           © 2026 PDFLunaro. All rights reserved.
+
         </footer>
+
       </div>
+
     </main>
   );
 }
