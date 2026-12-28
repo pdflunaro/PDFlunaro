@@ -8,6 +8,7 @@ import * as pdfjsLib from "pdfjs-dist";
 pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
 
 type PDFDocument = pdfjsLib.PDFDocumentProxy;
+type PDFLoadingTask = ReturnType<typeof pdfjsLib.getDocument>;
 
 export default function PDFReader() {
   const [file, setFile] = useState<File | null>(null);
@@ -25,30 +26,59 @@ export default function PDFReader() {
   const fileRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const loadingTaskRef = useRef<PDFLoadingTask | null>(null);
 
+  // Clean up PDF loading task when the reader is closed.
+  useEffect(() => {
+    return () => {
+      if (loadingTaskRef.current) {
+        void loadingTaskRef.current.destroy();
+        loadingTaskRef.current = null;
+      }
+    };
+  }, []);
+
+  // Render the current PDF page.
   useEffect(() => {
     if (!pdf || !canvasRef.current) return;
 
     let cancelled = false;
+    let renderTask: ReturnType<
+      ReturnType<typeof pdf.getPage> extends Promise<infer P>
+        ? P extends { render: (...args: never[]) => infer R }
+          ? () => R
+          : never
+        : never
+    > | null = null;
 
     const renderPage = async () => {
       try {
         const page = await pdf.getPage(pageNumber);
+
+        if (cancelled) return;
+
         const viewport = page.getViewport({ scale: zoom });
         const canvas = canvasRef.current;
 
-        if (!canvas || cancelled) return;
+        if (!canvas) return;
 
         const context = canvas.getContext("2d");
+
         if (!context) return;
 
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
 
-        await page.render({
+        const task = page.render({
+          canvas,
           canvasContext: context,
           viewport,
-        }).promise;
+        });
+
+        renderTask = task;
+
+        await task.promise;
+
       } catch (error) {
         if (!cancelled) {
           console.error(error);
@@ -57,13 +87,22 @@ export default function PDFReader() {
       }
     };
 
-    renderPage();
+    void renderPage();
 
     return () => {
       cancelled = true;
+
+      if (renderTask) {
+        try {
+          renderTask.cancel();
+        } catch {
+          // Rendering may already have finished.
+        }
+      }
     };
   }, [pdf, pageNumber, zoom]);
 
+  // Search text throughout the PDF.
   useEffect(() => {
     if (!pdf || !search.trim()) {
       setMatches([]);
@@ -88,7 +127,9 @@ export default function PDFReader() {
           .join(" ")
           .toLowerCase();
 
-        if (text.includes(term)) found.push(i);
+        if (text.includes(term)) {
+          found.push(i);
+        }
       }
 
       if (!cancelled) {
@@ -106,7 +147,10 @@ export default function PDFReader() {
 
     findMatches().catch((error) => {
       console.error(error);
-      if (!cancelled) setMessage("Unable to search this PDF.");
+
+      if (!cancelled) {
+        setMessage("Unable to search this PDF.");
+      }
     });
 
     return () => {
@@ -114,40 +158,62 @@ export default function PDFReader() {
     };
   }, [pdf, search]);
 
-  useEffect(() => {
-    return () => {
-      if (pdf) void pdf.destroy();
-    };
-  }, [pdf]);
-
   const openPDF = async (selectedFile: File) => {
-    if (selectedFile.type !== "application/pdf") {
+    if (
+      selectedFile.type !== "application/pdf" &&
+      !selectedFile.name.toLowerCase().endsWith(".pdf")
+    ) {
       setMessage("Please select a PDF file.");
       return;
     }
+
+    let task: PDFLoadingTask | null = null;
 
     try {
       setLoading(true);
       setMessage("");
 
-      const bytes = await selectedFile.arrayBuffer();
-      const task = pdfjsLib.getDocument({ data: bytes });
-      const document = await task.promise;
+      // Close the previously opened PDF.
+      if (loadingTaskRef.current) {
+        await loadingTaskRef.current.destroy();
+        loadingTaskRef.current = null;
+      }
 
-      setPdf((previous) => {
-        if (previous) void previous.destroy();
-        return document;
+      setPdf(null);
+      setFile(null);
+      setTotalPages(0);
+
+      const bytes = await selectedFile.arrayBuffer();
+
+      task = pdfjsLib.getDocument({
+        data: new Uint8Array(bytes),
       });
 
+      loadingTaskRef.current = task;
+
+      const document = await task.promise;
+
+      setPdf(document);
       setFile(selectedFile);
       setTotalPages(document.numPages);
       setPageNumber(1);
       setZoom(1);
       setSearch("");
       setMatches([]);
+      setCurrentMatch(0);
+
     } catch (error) {
       console.error(error);
-      setMessage("Unable to open this PDF. The file may be damaged or protected.");
+
+      if (task && loadingTaskRef.current === task) {
+        loadingTaskRef.current = null;
+        void task.destroy();
+      }
+
+      setMessage(
+        "Unable to open this PDF. The file may be damaged or protected."
+      );
+
     } finally {
       setLoading(false);
     }
@@ -163,6 +229,7 @@ export default function PDFReader() {
     if (!matches.length) return;
 
     const next = (currentMatch + 1) % matches.length;
+
     setCurrentMatch(next);
     setPageNumber(matches[next]);
   };
@@ -198,7 +265,11 @@ export default function PDFReader() {
 
         <div className="mt-8">
           <div className="text-4xl">📖</div>
-          <h1 className="mt-3 text-3xl font-bold">PDF Reader</h1>
+
+          <h1 className="mt-3 text-3xl font-bold">
+            PDF Reader
+          </h1>
+
           <p className="mt-2 text-sm text-gray-400">
             Open, read, search and navigate your PDF documents.
           </p>
@@ -207,12 +278,15 @@ export default function PDFReader() {
         {!pdf && (
           <button
             onClick={() => fileRef.current?.click()}
-            className="mt-8 w-full rounded-2xl border border-dashed border-violet-400/40 bg-violet-500/10 px-5 py-12 text-center transition hover:bg-violet-500/20"
+            disabled={loading}
+            className="mt-8 w-full rounded-2xl border border-dashed border-violet-400/40 bg-violet-500/10 px-5 py-12 text-center transition hover:bg-violet-500/20 disabled:opacity-50"
           >
             <div className="text-4xl">📂</div>
+
             <p className="mt-3 font-semibold">
               {loading ? "Opening PDF..." : "Choose PDF Document"}
             </p>
+
             <p className="mt-1 text-sm text-gray-400">
               Select a PDF file from your device
             </p>
@@ -226,7 +300,11 @@ export default function PDFReader() {
           className="hidden"
           onChange={(e) => {
             const selected = e.target.files?.[0];
-            if (selected) void openPDF(selected);
+
+            if (selected) {
+              void openPDF(selected);
+            }
+
             e.target.value = "";
           }}
         />
@@ -239,6 +317,7 @@ export default function PDFReader() {
                   <p className="truncate text-sm font-semibold">
                     {file?.name}
                   </p>
+
                   <p className="text-xs text-gray-400">
                     {totalPages} pages
                   </p>
@@ -254,7 +333,9 @@ export default function PDFReader() {
 
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <button
-                  onClick={() => setZoom((z) => Math.max(0.5, z - 0.2))}
+                  onClick={() =>
+                    setZoom((z) => Math.max(0.5, z - 0.2))
+                  }
                   className="rounded-lg bg-white/10 px-3 py-2 text-sm"
                 >
                   −
@@ -265,7 +346,9 @@ export default function PDFReader() {
                 </span>
 
                 <button
-                  onClick={() => setZoom((z) => Math.min(3, z + 0.2))}
+                  onClick={() =>
+                    setZoom((z) => Math.min(3, z + 0.2))
+                  }
                   className="rounded-lg bg-white/10 px-3 py-2 text-sm"
                 >
                   +
@@ -325,7 +408,10 @@ export default function PDFReader() {
               </button>
 
               <div className="text-center">
-                <p className="text-xs text-gray-400">Page</p>
+                <p className="text-xs text-gray-400">
+                  Page
+                </p>
+
                 <p className="font-semibold tabular-nums">
                   {pageNumber} / {totalPages}
                 </p>
@@ -341,7 +427,10 @@ export default function PDFReader() {
             </div>
 
             <div className="mt-4 flex items-center justify-center gap-3">
-              <span className="text-sm text-gray-400">Go to page:</span>
+              <span className="text-sm text-gray-400">
+                Go to page:
+              </span>
+
               <input
                 type="number"
                 min="1"
@@ -349,7 +438,10 @@ export default function PDFReader() {
                 value={pageNumber}
                 onChange={(e) => {
                   const value = Number(e.target.value);
-                  if (Number.isInteger(value)) changePage(value);
+
+                  if (Number.isInteger(value)) {
+                    changePage(value);
+                  }
                 }}
                 className="w-20 rounded-lg border border-white/10 bg-white/10 px-3 py-2 text-center text-sm outline-none"
               />
