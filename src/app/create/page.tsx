@@ -220,25 +220,11 @@ export default function CreatePDF() {
 
       const fileName = "PDFLunaro-Created-Document.pdf";
 
-      // Automatically save the PDF to My PDFs
+      // Save the PDF directly to My PDFs.
+      // No browser download is triggered.
       await savePDF(blob, fileName);
 
-      // Download the PDF
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-
-      link.href = url;
-      link.download = fileName;
-
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-      setMessage(
-        "PDF created, downloaded and saved to My PDFs!"
-      );
+      setMessage("PDF successfully created and saved to My PDFs!");
     } catch (error) {
       console.error(error);
       setMessage(
@@ -391,7 +377,7 @@ export default function CreatePDF() {
         >
           {loading
             ? "Creating and Saving PDF..."
-            : "↓ Create & Download PDF"}
+            : "Create PDF & Save to My PDFs"}
         </button>
 
         {message && (
