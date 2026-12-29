@@ -1,7 +1,9 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import * as pdfjsLib from "pdfjs-dist";
 import {
   SavedPDF,
   getSavedPDFs,
@@ -10,12 +12,27 @@ import {
   formatFileSize,
 } from "@/lib/pdf-library";
 
+pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+
+type PDFDocument = pdfjsLib.PDFDocumentProxy;
+
 export default function MyPDFsPage() {
   const [documents, setDocuments] = useState<SavedPDF[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [previewURL, setPreviewURL] = useState("");
-  const [previewName, setPreviewName] = useState("");
+
+  const [previewDocument, setPreviewDocument] =
+    useState<SavedPDF | null>(null);
+  const [previewPdf, setPreviewPdf] =
+    useState<PDFDocument | null>(null);
+
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewMessage, setPreviewMessage] = useState("");
+  const [pageNumber, setPageNumber] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [zoom, setZoom] = useState(1);
+
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   async function loadDocuments() {
     try {
@@ -30,25 +47,135 @@ export default function MyPDFsPage() {
   }
 
   useEffect(() => {
-    loadDocuments();
+    void loadDocuments();
   }, []);
 
+  // Load the selected saved PDF using PDF.js.
   useEffect(() => {
+    if (!previewDocument) {
+      setPreviewPdf(null);
+      setTotalPages(0);
+      setPageNumber(1);
+      setPreviewLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    let loadingTask: ReturnType<typeof pdfjsLib.getDocument> | null =
+      null;
+
+    async function openSavedPDF() {
+      try {
+        setPreviewLoading(true);
+        setPreviewMessage("");
+        setPreviewPdf(null);
+        setPageNumber(1);
+        setTotalPages(0);
+
+        const bytes = await previewDocument!.file.arrayBuffer();
+
+        if (cancelled) return;
+
+        loadingTask = pdfjsLib.getDocument({
+          data: new Uint8Array(bytes),
+        });
+
+        const loadedPDF = await loadingTask.promise;
+
+        if (cancelled) {
+          await loadingTask.destroy();
+          return;
+        }
+
+        setPreviewPdf(loadedPDF);
+        setTotalPages(loadedPDF.numPages);
+      } catch (err) {
+        console.error(err);
+
+        if (!cancelled) {
+          setPreviewMessage(
+            "Unable to open this PDF. The file may be damaged or protected."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setPreviewLoading(false);
+        }
+      }
+    }
+
+    void openSavedPDF();
+
     return () => {
-      if (previewURL) URL.revokeObjectURL(previewURL);
+      cancelled = true;
+
+      if (loadingTask) {
+        void loadingTask.destroy();
+      }
     };
-  }, [previewURL]);
+  }, [previewDocument]);
+
+  // Render the current PDF page onto the canvas.
+  useEffect(() => {
+    if (!previewPdf || !canvasRef.current) return;
+
+    let cancelled = false;
+    let renderTask: { cancel: () => void } | null = null;
+
+    async function renderPage() {
+      try {
+        const page = await previewPdf!.getPage(pageNumber);
+
+        if (cancelled) return;
+
+        const viewport = page.getViewport({ scale: zoom });
+        const canvas = canvasRef.current;
+
+        if (!canvas) return;
+
+        const context = canvas.getContext("2d");
+
+        if (!context) return;
+
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+
+        const task = page.render({
+          canvas,
+          canvasContext: context,
+          viewport,
+        });
+
+        renderTask = task;
+
+        await task.promise;
+      } catch (err) {
+        if (!cancelled) {
+          console.error(err);
+          setPreviewMessage("Unable to display this PDF page.");
+        }
+      }
+    }
+
+    void renderPage();
+
+    return () => {
+      cancelled = true;
+
+      if (renderTask) {
+        try {
+          renderTask.cancel();
+        } catch {
+          // Rendering may already have completed.
+        }
+      }
+    };
+  }, [previewPdf, pageNumber, zoom]);
 
   function closePreview() {
-    setPreviewURL("");
-    setPreviewName("");
-  }
-
-  function openPreview(document: SavedPDF) {
-    if (previewURL) URL.revokeObjectURL(previewURL);
-
-    setPreviewURL(URL.createObjectURL(document.file));
-    setPreviewName(document.name);
+    setPreviewDocument(null);
+    setPreviewPdf(null);
+    setPreviewMessage("");
   }
 
   function downloadPDF(document: SavedPDF) {
@@ -57,9 +184,13 @@ export default function MyPDFsPage() {
 
     link.href = url;
     link.download = document.name;
+    window.document.body.appendChild(link);
     link.click();
+    link.remove();
 
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 1000);
   }
 
   async function handleDelete(document: SavedPDF) {
@@ -67,6 +198,11 @@ export default function MyPDFsPage() {
 
     try {
       await deleteSavedPDF(document.id);
+
+      if (previewDocument?.id === document.id) {
+        closePreview();
+      }
+
       await loadDocuments();
     } catch {
       setError("Unable to delete this document.");
@@ -86,6 +222,12 @@ export default function MyPDFsPage() {
       await loadDocuments();
     } catch {
       setError("Unable to rename this document.");
+    }
+  }
+
+  function changePage(next: number) {
+    if (next >= 1 && next <= totalPages) {
+      setPageNumber(next);
     }
   }
 
@@ -111,9 +253,11 @@ export default function MyPDFsPage() {
       <section className="mx-auto max-w-2xl px-5 py-7">
         <div className="mb-6 rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-600/20 to-indigo-600/10 p-5">
           <div className="text-3xl">📁</div>
+
           <h2 className="mt-3 text-xl font-bold">
             Your document library
           </h2>
+
           <p className="mt-2 text-sm leading-6 text-gray-400">
             Keep your PDFs together in one place on this device.
           </p>
@@ -132,9 +276,11 @@ export default function MyPDFsPage() {
         ) : documents.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-12 text-center">
             <div className="text-5xl">📄</div>
+
             <h2 className="mt-4 text-lg font-semibold">
               No saved PDFs yet
             </h2>
+
             <p className="mt-2 text-sm text-gray-400">
               PDFs saved from Scan PDF and Create PDF will appear here.
             </p>
@@ -181,7 +327,7 @@ export default function MyPDFsPage() {
 
                 <div className="mt-4 grid grid-cols-4 gap-2">
                   <button
-                    onClick={() => openPreview(document)}
+                    onClick={() => setPreviewDocument(document)}
                     className="rounded-lg bg-violet-600 px-2 py-2 text-xs font-semibold"
                   >
                     Open
@@ -214,34 +360,113 @@ export default function MyPDFsPage() {
         )}
       </section>
 
-      {previewURL && (
+      {previewDocument && (
         <div className="fixed inset-0 z-50 flex flex-col bg-[#090817]">
           <header className="flex items-center gap-3 border-b border-white/10 px-4 py-4">
             <button
               onClick={closePreview}
               className="text-2xl text-violet-400"
+              aria-label="Close PDF preview"
             >
               ‹
             </button>
 
-            <p className="min-w-0 flex-1 truncate text-sm font-semibold">
-              {previewName}
-            </p>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">
+                {previewDocument.name}
+              </p>
 
-            <a
-              href={previewURL}
-              download={previewName}
+              {totalPages > 0 && (
+                <p className="text-xs text-gray-400">
+                  {totalPages} pages
+                </p>
+              )}
+            </div>
+
+            <button
+              onClick={() => downloadPDF(previewDocument)}
               className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold"
             >
               Download
-            </a>
+            </button>
           </header>
 
-          <iframe
-            src={previewURL}
-            title={previewName}
-            className="min-h-0 flex-1 bg-white"
-          />
+          {previewPdf && (
+            <div className="flex flex-wrap items-center justify-center gap-3 border-b border-white/10 px-3 py-3">
+              <button
+                onClick={() => setZoom((z) => Math.max(0.5, z - 0.2))}
+                className="rounded-lg bg-white/10 px-3 py-2 text-sm"
+              >
+                −
+              </button>
+
+              <span className="min-w-12 text-center text-xs text-gray-300">
+                {Math.round(zoom * 100)}%
+              </span>
+
+              <button
+                onClick={() => setZoom((z) => Math.min(3, z + 0.2))}
+                className="rounded-lg bg-white/10 px-3 py-2 text-sm"
+              >
+                +
+              </button>
+            </div>
+          )}
+
+          <div className="min-h-0 flex-1 overflow-auto bg-[#171528] p-3 sm:p-5">
+            {previewLoading ? (
+              <p className="py-16 text-center text-gray-400">
+                Opening your PDF...
+              </p>
+            ) : previewPdf ? (
+              <div className="mx-auto w-fit">
+                <canvas
+                  ref={canvasRef}
+                  className="max-w-full bg-white shadow-xl"
+                  style={{ height: "auto" }}
+                />
+              </div>
+            ) : (
+              !previewMessage && (
+                <p className="py-16 text-center text-gray-400">
+                  Preparing PDF preview...
+                </p>
+              )
+            )}
+
+            {previewMessage && (
+              <p className="mx-auto mt-4 max-w-lg rounded-xl border border-violet-400/20 bg-violet-500/10 p-3 text-center text-sm text-violet-200">
+                {previewMessage}
+              </p>
+            )}
+          </div>
+
+          {previewPdf && (
+            <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-[#090817] p-3">
+              <button
+                onClick={() => changePage(pageNumber - 1)}
+                disabled={pageNumber <= 1}
+                className="rounded-lg bg-white/10 px-4 py-3 text-sm disabled:opacity-30"
+              >
+                ← Previous
+              </button>
+
+              <div className="text-center">
+                <p className="text-xs text-gray-400">Page</p>
+                <p className="font-semibold tabular-nums">
+                  {pageNumber} / {totalPages}
+                </p>
+              </div>
+
+              <button
+                onClick={() => changePage(pageNumber + 1)}
+                disabled={pageNumber >= totalPages}
+                className="rounded-lg bg-violet-600 px-4 py-3 text-sm disabled:opacity-30"
+              >
+                Next →
+              </button>
+            </div>
+          )}
         </div>
       )}
 
